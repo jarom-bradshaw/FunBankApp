@@ -2,7 +2,9 @@
 
 The REST API behind **FinBud**, a full-stack personal-finance app. It manages users, accounts, transactions, budgets, goals and debts, and provides spending analytics and data exports.
 
-**Front end:** [finbudbobby](https://github.com/jarom-bradshaw/finbudbobby) (React)
+**Front end:** [finbudbobby](https://github.com/jarom-bradshaw/finbudbobby) (React) · **Live demo:** [finbudddie.netlify.app](https://finbudddie.netlify.app)
+
+> The API isn't hosted right now, so the live demo runs the front end on sample data in the browser. To try the real API, run it locally (see [Getting started](#getting-started)).
 
 ## Features
 
@@ -24,8 +26,8 @@ The REST API behind **FinBud**, a full-stack personal-finance app. It manages us
 | Security | Spring Security, stateless JWT login (jjwt), BCrypt password hashing, rate limiting on login and register |
 | API docs | OpenAPI 3 / Swagger UI (springdoc) |
 | Testing | JUnit 5, Mockito, Spring Security Test, MockMvc |
-| Build / CI | Gradle, GitHub Actions (build and test on every push; deploy to Heroku from `main`) |
-| Deployment | Heroku (`Procfile`) |
+| Build / CI | Gradle, GitHub Actions (build and full test suite on every push and pull request) |
+| Deployment | Heroku-ready (`Procfile`, manual deploy workflow); not currently hosted |
 
 ## Architecture
 
