@@ -126,11 +126,18 @@ public class UserControllerTest {
 
     @Test
     @WithMockUser(username = "testuser")
-    void testGetUserByUsername_NotFound() throws Exception {
-        when(userRepository.findByUsername("nonexistent")).thenReturn(Optional.empty());
-
-        mockMvc.perform(get("/api/users/nonexistent"))
-                .andExpect(status().isBadRequest())
+    void testGetUserByUsername_OtherUser_IsForbidden() throws Exception {
+        // Looking up anyone but yourself is refused, whether or not that user exists
+        mockMvc.perform(get("/api/users/someoneelse"))
+                .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value("ERROR"));
+    }
+
+    @Test
+    @WithMockUser(username = "testuser")
+    void testDeleteOtherUserByUsername_IsNotExposed() throws Exception {
+        // The unprotected "admin" delete endpoint was removed
+        mockMvc.perform(delete("/api/users/someoneelse"))
+                .andExpect(status().is4xxClientError());
     }
 }

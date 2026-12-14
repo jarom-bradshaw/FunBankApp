@@ -131,7 +131,7 @@ public class BudgetControllerTest {
         when(budgetRepository.findById(999L)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/budgets/999"))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value("ERROR"));
     }
 
@@ -183,7 +183,7 @@ public class BudgetControllerTest {
         mockMvc.perform(put("/api/budgets/999")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value("ERROR"));
     }
 
@@ -228,7 +228,7 @@ public class BudgetControllerTest {
         when(budgetRepository.findById(999L)).thenReturn(Optional.empty());
 
         mockMvc.perform(delete("/api/budgets/999"))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value("ERROR"));
     }
 

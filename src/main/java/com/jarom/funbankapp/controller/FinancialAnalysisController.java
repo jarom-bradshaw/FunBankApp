@@ -1,5 +1,7 @@
 package com.jarom.funbankapp.controller;
 
+import com.jarom.funbankapp.exception.ApiErrors;
+
 import java.time.LocalDate;
 import java.util.Map;
 
@@ -45,7 +47,7 @@ public class FinancialAnalysisController {
             FinancialReportDTO report = financialAnalysisService.generateFinancialReport(username, startDate, endDate);
             return ResponseEntity.ok(ApiResponse.success("Financial report generated successfully", report));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to generate financial report: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to generate financial report");
         }
     }
 
@@ -60,7 +62,7 @@ public class FinancialAnalysisController {
             Map<String, java.math.BigDecimal> income = financialAnalysisService.getIncomeByCategory(username, days);
             return ResponseEntity.ok(ApiResponse.success("Income by category retrieved successfully", income));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve income data: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve income data");
         }
     }
 
@@ -75,7 +77,7 @@ public class FinancialAnalysisController {
             Map<String, java.math.BigDecimal> spending = financialAnalysisService.getSpendingByMonth(username, months);
             return ResponseEntity.ok(ApiResponse.success("Spending by month retrieved successfully", spending));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve spending data: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve spending data");
         }
     }
 
@@ -90,7 +92,7 @@ public class FinancialAnalysisController {
             Map<String, Object> statistics = financialAnalysisService.getTransactionStatistics(username, days);
             return ResponseEntity.ok(ApiResponse.success("Transaction statistics retrieved successfully", statistics));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve transaction statistics: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve transaction statistics");
         }
     }
 
@@ -105,7 +107,7 @@ public class FinancialAnalysisController {
             Map<String, Object> trends = financialAnalysisService.getFinancialTrends(username, months);
             return ResponseEntity.ok(ApiResponse.success("Financial trends retrieved successfully", trends));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve financial trends: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve financial trends");
         }
     }
 } 

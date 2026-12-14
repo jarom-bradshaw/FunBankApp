@@ -1,5 +1,7 @@
 package com.jarom.funbankapp.controller;
 
+import com.jarom.funbankapp.exception.ApiErrors;
+
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -70,7 +72,7 @@ public class GoalController {
             GoalDTO response = convertToDTO(goal);
             return ResponseEntity.ok(ApiResponse.success("Goal created successfully", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to create goal: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to create goal");
         }
     }
 
@@ -85,7 +87,7 @@ public class GoalController {
             List<GoalDTO> goalDTOs = goals.stream().map(this::convertToDTO).collect(Collectors.toList());
             return ResponseEntity.ok(ApiResponse.success("Goals retrieved successfully", goalDTOs));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve goals: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve goals");
         }
     }
 
@@ -106,7 +108,7 @@ public class GoalController {
             GoalDTO goalDTO = convertToDTO(goal);
             return ResponseEntity.ok(ApiResponse.success("Goal retrieved successfully", goalDTO));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve goal: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve goal");
         }
     }
 
@@ -137,7 +139,7 @@ public class GoalController {
             GoalDTO response = convertToDTO(existingGoal);
             return ResponseEntity.ok(ApiResponse.success("Goal updated successfully", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to update goal: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to update goal");
         }
     }
 
@@ -197,7 +199,7 @@ public class GoalController {
             GoalDTO response = convertToDTO(existingGoal);
             return ResponseEntity.ok(ApiResponse.success("Goal partially updated successfully", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to update goal: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to update goal");
         }
     }
 
@@ -218,7 +220,7 @@ public class GoalController {
             goalRepository.deleteGoal(id);
             return ResponseEntity.ok(ApiResponse.success("Goal deleted successfully", "Goal deleted"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to delete goal: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to delete goal");
         }
     }
 
@@ -233,7 +235,7 @@ public class GoalController {
             List<GoalDTO> goalDTOs = goals.stream().map(this::convertToDTO).collect(Collectors.toList());
             return ResponseEntity.ok(ApiResponse.success("Goal summary retrieved successfully", goalDTOs));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve goal summary: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve goal summary");
         }
     }
 

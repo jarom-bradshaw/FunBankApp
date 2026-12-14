@@ -1,5 +1,7 @@
 package com.jarom.funbankapp.controller;
 
+import com.jarom.funbankapp.exception.ApiErrors;
+
 import com.jarom.funbankapp.dto.ApiResponse;
 import com.jarom.funbankapp.model.Account;
 import com.jarom.funbankapp.model.Budget;
@@ -58,7 +60,7 @@ public class DashboardController {
 
             return ResponseEntity.ok(ApiResponse.success("Dashboard data retrieved successfully", dashboard));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve dashboard data: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve dashboard data");
         }
     }
 
@@ -83,7 +85,7 @@ public class DashboardController {
 
             return ResponseEntity.ok(ApiResponse.success("Dashboard summary retrieved successfully", summary));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve dashboard summary: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve dashboard summary");
         }
     }
 } 

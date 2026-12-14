@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.jarom.funbankapp.dto.DebtReminderDTO;
 import com.jarom.funbankapp.exception.ResourceNotFoundException;
-import com.jarom.funbankapp.exception.UnauthorizedException;
+import com.jarom.funbankapp.exception.ForbiddenException;
 import com.jarom.funbankapp.model.Debt;
 import com.jarom.funbankapp.model.DebtReminder;
 import com.jarom.funbankapp.model.User;
@@ -49,7 +49,7 @@ public class DebtReminderServiceImpl implements DebtReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", reminderDTO.getDebtId()));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this debt");
+            throw new ForbiddenException("You don't own this debt");
         }
         
         // Validate reminder data
@@ -106,7 +106,7 @@ public class DebtReminderServiceImpl implements DebtReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", debtId));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this debt");
+            throw new ForbiddenException("You don't own this debt");
         }
         
         List<DebtReminder> reminders = debtReminderRepository.findByDebtId(debtId);
@@ -129,7 +129,7 @@ public class DebtReminderServiceImpl implements DebtReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", reminder.getDebtId()));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this reminder");
+            throw new ForbiddenException("You don't own this reminder");
         }
         
         return convertToDTO(reminder);
@@ -150,7 +150,7 @@ public class DebtReminderServiceImpl implements DebtReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", reminder.getDebtId()));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this reminder");
+            throw new ForbiddenException("You don't own this reminder");
         }
         
         // Validate reminder data
@@ -196,7 +196,7 @@ public class DebtReminderServiceImpl implements DebtReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", reminder.getDebtId()));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this reminder");
+            throw new ForbiddenException("You don't own this reminder");
         }
         
         debtReminderRepository.deleteById(reminderId);
@@ -217,7 +217,7 @@ public class DebtReminderServiceImpl implements DebtReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", reminder.getDebtId()));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this reminder");
+            throw new ForbiddenException("You don't own this reminder");
         }
         
         reminder.setIsSent(true);
@@ -374,7 +374,7 @@ public class DebtReminderServiceImpl implements DebtReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", reminder.getDebtId()));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this reminder");
+            throw new ForbiddenException("You don't own this reminder");
         }
         
         reminder.setIsActive(true);
@@ -400,7 +400,7 @@ public class DebtReminderServiceImpl implements DebtReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", reminder.getDebtId()));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this reminder");
+            throw new ForbiddenException("You don't own this reminder");
         }
         
         reminder.setIsActive(false);
@@ -487,7 +487,7 @@ public class DebtReminderServiceImpl implements DebtReminderService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", reminder.getDebtId()));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this reminder");
+            throw new ForbiddenException("You don't own this reminder");
         }
         
         // Snooze the reminder by updating the reminder date

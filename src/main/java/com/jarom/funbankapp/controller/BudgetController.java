@@ -1,5 +1,7 @@
 package com.jarom.funbankapp.controller;
 
+import com.jarom.funbankapp.exception.ApiErrors;
+
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -71,7 +73,7 @@ public class BudgetController {
             BudgetDTO response = convertToDTO(budget);
             return ResponseEntity.ok(ApiResponse.success("Budget created successfully", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to create budget: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to create budget");
         }
     }
 
@@ -86,7 +88,7 @@ public class BudgetController {
             List<BudgetDTO> budgetDTOs = budgets.stream().map(this::convertToDTO).collect(Collectors.toList());
             return ResponseEntity.ok(ApiResponse.success("Budgets retrieved successfully", budgetDTOs));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve budgets: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve budgets");
         }
     }
 
@@ -107,7 +109,7 @@ public class BudgetController {
             BudgetDTO budgetDTO = convertToDTO(budget);
             return ResponseEntity.ok(ApiResponse.success("Budget retrieved successfully", budgetDTO));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve budget: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve budget");
         }
     }
 
@@ -139,7 +141,7 @@ public class BudgetController {
             BudgetDTO response = convertToDTO(existingBudget);
             return ResponseEntity.ok(ApiResponse.success("Budget updated successfully", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to update budget: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to update budget");
         }
     }
 
@@ -202,7 +204,7 @@ public class BudgetController {
             BudgetDTO response = convertToDTO(existingBudget);
             return ResponseEntity.ok(ApiResponse.success("Budget partially updated successfully", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to update budget: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to update budget");
         }
     }
 
@@ -223,7 +225,7 @@ public class BudgetController {
             budgetRepository.deleteBudget(id);
             return ResponseEntity.ok(ApiResponse.success("Budget deleted successfully", "Budget deleted"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to delete budget: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to delete budget");
         }
     }
 
@@ -238,7 +240,7 @@ public class BudgetController {
             List<BudgetDTO> budgetDTOs = budgets.stream().map(this::convertToDTO).collect(Collectors.toList());
             return ResponseEntity.ok(ApiResponse.success("Budget summary retrieved successfully", budgetDTOs));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve budget summary: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve budget summary");
         }
     }
 

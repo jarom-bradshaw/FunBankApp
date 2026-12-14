@@ -1,210 +1,141 @@
-# FunBankApp Backend
+# FunBankApp — Personal Finance API
 
-A Spring Boot-based backend application for a personal finance management system with features including account management, transaction tracking, budgeting, goal setting, and AI-powered financial analysis.
+The REST API behind **FinBud**, a full-stack personal-finance app. It manages users, accounts, transactions, budgets, goals and debts, and provides spending analytics and data exports.
 
-## 🚀 Features
+**Front end:** [finbudbobby](https://github.com/jarom-bradshaw/finbudbobby) (React)
 
-- **User Authentication & Authorization** - Secure login/register with session management
-- **Account Management** - Create and manage multiple financial accounts
-- **Transaction Tracking** - Record and categorize financial transactions
-- **Budget Management** - Set up and track budgets by category
-- **Goal Setting** - Create and monitor financial goals
-- **AI Chat Assistant** - Get financial advice and insights
-- **Analytics Dashboard** - View financial reports and trends
-- **RESTful API** - Comprehensive API with OpenAPI documentation
+## Features
 
-## 🛠️ Tech Stack
+- **Accounts:** create and manage multiple accounts; deposits, withdrawals and transfers with ownership and balance checks
+- **Transactions:** record, categorize, edit and delete; spending by category, monthly breakdowns and trends
+- **Budgets and goals:** category budgets and savings goals with progress tracking
+- **Debt management:** debts, payments, reminders, and snowball and avalanche payoff strategies with side-by-side comparison
+- **Dashboard and analytics:** net worth, account summaries and financial reports
+- **Exports:** transactions, budgets, goals and debts as CSV, JSON, Excel or PDF, run as export jobs you can poll for status and then download
+- **Chat endpoint:** a placeholder financial-assistant endpoint, ready for an LLM integration
 
-- **Framework**: Spring Boot 3.4.4
-- **Language**: Java 21
-- **Database**: MySQL (Aiven Cloud)
-- **Security**: Spring Security with session-based authentication
-- **Build Tool**: Gradle
-- **Documentation**: OpenAPI 3.0 (Swagger UI)
-- **Development**: Spring Boot DevTools
+## Tech stack
 
-## 📋 Prerequisites
+| Area | Technology |
+|---|---|
+| Language / framework | Java 21, Spring Boot 3, Spring MVC |
+| Data access | Spring JDBC (`JdbcTemplate`) with hand-written, parameterized SQL |
+| Database | MySQL in production; H2 in-memory by default for local runs and tests |
+| Security | Spring Security, stateless JWT login (jjwt), BCrypt password hashing, rate limiting on login and register |
+| API docs | OpenAPI 3 / Swagger UI (springdoc) |
+| Testing | JUnit 5, Mockito, Spring Security Test, MockMvc |
+| Build / CI | Gradle, GitHub Actions (build and test on every push; deploy to Heroku from `main`) |
+| Deployment | Heroku (`Procfile`) |
 
-- Java 21 or higher
-- Gradle 8.0 or higher
-- MySQL database (or Aiven Cloud MySQL)
-- Git
-
-## 🔧 Installation & Setup
-
-### 1. Clone the Repository
-```bash
-git clone <your-github-repo-url>
-cd FunBankApp/backend
-```
-
-### 2. Database Setup
-The application is configured to use Aiven Cloud MySQL. If you need to set up a local database:
-
-1. Install MySQL
-2. Create a database named `funbankappv1`
-3. Update `application.properties` with your database credentials
-
-### 3. Configuration
-Create environment-specific configuration files:
-
-```bash
-# Copy the main properties file
-cp src/main/resources/application.properties src/main/resources/application-dev.properties
-
-# Update with your local database settings
-```
-
-### 4. Run the Application
-```bash
-# Using Gradle wrapper
-./gradlew bootRun
-
-# Or using the Windows batch file
-.\gradlew.bat bootRun
-```
-
-The application will start on `http://localhost:8080`
-
-## 📚 API Documentation
-
-Once the application is running, you can access:
-
-- **Swagger UI**: http://localhost:8080/swagger-ui.html
-- **OpenAPI JSON**: http://localhost:8080/v3/api-docs
-- **Health Check**: http://localhost:8080/api/health
-
-## 🔐 Security
-
-### Authentication
-- Session-based authentication
-- Password encryption using BCrypt
-- CSRF protection (disabled in development)
-- CORS configuration for cross-origin requests
-
-### Endpoints
-- `/api/auth/register` - User registration
-- `/api/auth/login` - User login
-- `/api/auth/logout` - User logout
-- `/api/auth/profile` - Get/update user profile
-
-## 🗄️ Database Schema
-
-The application uses the following main entities:
-- **Users** - User accounts and authentication
-- **Accounts** - Financial accounts (checking, savings, etc.)
-- **Transactions** - Financial transactions with categories
-- **Budgets** - Budget categories and limits
-- **Goals** - Financial goals and progress
-
-## 🧪 Testing
-
-```bash
-# Run all tests
-./gradlew test
-
-# Run tests with coverage
-./gradlew test jacocoTestReport
-```
-
-## 🚀 Deployment
-
-### Local Development
-```bash
-./gradlew bootRun
-```
-
-### Production Build
-```bash
-./gradlew build
-java -jar build/libs/FunBankApp-0.0.1-SNAPSHOT.jar
-```
-
-### Docker (Coming Soon)
-```bash
-docker build -t funbankapp-backend .
-docker run -p 8080:8080 funbankapp-backend
-```
-
-## 📁 Project Structure
+## Architecture
 
 ```
-src/
-├── main/
-│   ├── java/com/jarom/funbankapp/
-│   │   ├── config/          # Configuration classes
-│   │   ├── controller/      # REST controllers
-│   │   ├── dto/            # Data Transfer Objects
-│   │   ├── exception/      # Exception handling
-│   │   ├── model/          # Entity models
-│   │   ├── repository/     # Data access layer
-│   │   ├── security/       # Security configuration
-│   │   └── service/        # Business logic
-│   └── resources/
-│       ├── application.properties
-│       ├── static/         # Static resources
-│       └── templates/      # Template files
-└── test/                   # Test files
+controller/   REST endpoints (Spring MVC @RestController), request validation, OpenAPI annotations
+service/      Business logic: ownership checks, balance updates, analytics, exports
+repository/   Data access: interface + JdbcTemplate implementation per aggregate
+model/        Domain objects mapped from SQL rows
+dto/          Request/response types, shared ApiResponse<T> envelope
+security/     JWT filter, token service, rate-limit filter, security config
+exception/    Global exception handler mapping errors to HTTP status codes
+config/       CORS, JWT properties, OpenAPI config
 ```
 
-## 🔧 Configuration
+Requests go controller → service → repository. Controllers stay thin, services own the rules, and repositories contain only SQL.
 
-### Environment Variables
-The following environment variables can be set:
+**Data integrity:** every endpoint that touches an account checks that the logged-in user owns it. Balance changes are single atomic SQL statements (`UPDATE ... SET balance = balance - ? WHERE id = ? AND balance >= ?`), so two simultaneous withdrawals can't overdraw an account. Transfers run inside one database transaction, so a failed deposit also undoes the withdrawal.
 
-- `SPRING_DATASOURCE_URL` - Database connection URL
-- `SPRING_DATASOURCE_USERNAME` - Database username
-- `SPRING_DATASOURCE_PASSWORD` - Database password
-- `JWT_SECRET` - JWT signing secret
-- `SERVER_PORT` - Application port (default: 8080)
+## Getting started
 
-### Application Properties
-Key configuration options in `application.properties`:
+**Requirements:** Java 21. No database is needed for a local run, because the app starts on an in-memory H2 database and creates the schema from `src/main/resources/schema.sql`.
 
-```properties
-# Database
-spring.datasource.url=jdbc:mysql://your-db-host:port/database
-spring.datasource.username=your-username
-spring.datasource.password=your-password
-
-# Security
-jwt.secret=your-jwt-secret
-jwt.expiration=86400000
-
-# Server
-server.port=8080
+```powershell
+.\gradlew.bat bootRun        # Windows
+./gradlew bootRun            # macOS / Linux
 ```
 
-## 🤝 Contributing
+The API runs at `http://localhost:8080`.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- OpenAPI JSON: http://localhost:8080/v3/api-docs
+- Health check: http://localhost:8080/api/health
 
-## 📝 License
+### Using MySQL
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+Set these environment variables before starting:
 
-## 🐛 Known Issues
+| Variable | Example | Default |
+|---|---|---|
+| `DB_URL` | `jdbc:mysql://localhost:3306/funbankappv1` | H2 in-memory |
+| `DB_USERNAME` | `funbank` | `sa` |
+| `DB_PASSWORD` | *(your password)* | `password` |
+| `DB_DRIVER` | `com.mysql.cj.jdbc.Driver` | H2 driver |
+| `JWT_SECRET` | Base64-encoded 256-bit key | development-only key; **always override in production** |
+| `JWT_EXPIRATION` | `86400000` (24 h, in ms) | `86400000` |
+| `PORT` | `8080` | `8080` |
 
-See the [Issues](https://github.com/your-username/FunBankApp/issues) page for current bugs and feature requests.
+### Running the tests
 
-## 📞 Support
+```powershell
+.\gradlew.bat test
+```
 
-For support, email support@funbankapp.com or create an issue in the GitHub repository.
+## Authentication
 
-## 🔄 Changelog
+1. `POST /api/auth/register` or `POST /api/auth/login` returns a JWT.
+2. Send it on every other request: `Authorization: Bearer <token>`.
 
-### Version 0.0.1-SNAPSHOT
-- Initial release
-- Basic authentication system
-- Account and transaction management
-- Budget and goal tracking
-- AI chat integration
-- Analytics dashboard
+Login and register are limited to 5 requests per minute per IP address.
 
----
+```powershell
+$body  = @{ email = 'demo@example.com'; password = 'DemoPass123!' } | ConvertTo-Json
+$login = Invoke-RestMethod -Method Post http://localhost:8080/api/auth/login -ContentType 'application/json' -Body $body
+$auth  = @{ Authorization = "Bearer $($login.data.token)" }
+Invoke-RestMethod http://localhost:8080/api/accounts -Headers $auth
+```
 
-**Note**: This is a development version. For production use, ensure all security configurations are properly set up. 
+## API overview
+
+Successful responses use one envelope: `{ "status": "SUCCESS", "message": "...", "data": ..., "timestamp": "..." }`. Errors return `"status": "ERROR"` with an `error` message, or `error`, `message` and a numeric `status` from the global exception handler. Swagger UI lists every endpoint with its request and response schemas.
+
+| Area | Base route | Highlights |
+|---|---|---|
+| Auth | `/api/auth` | `POST /register`, `POST /login`, `GET /validate` |
+| Users | `/api/users` | `GET`, `PUT`, `PATCH /profile`; `DELETE /account` |
+| Accounts | `/api/accounts` | CRUD; `POST /deposit`, `/withdraw`, `/transfer` |
+| Transactions | `/api/transactions` | CRUD; `GET /spending`, `/summary`, `/trends`, `/monthly` |
+| Categories | `/api/categories` | CRUD; `GET /by-type/{type}`, `/system` |
+| Budgets | `/api/budgets` | CRUD; `GET /summary` |
+| Goals | `/api/goals` | CRUD; `GET /summary` |
+| Debts | `/api/debts` | CRUD; payments, `GET /payoff-timeline`, `/analysis` |
+| Debt strategies | `/api/debt-strategies` | `GET /generate/snowball`, `/generate/avalanche`, `/compare` |
+| Debt reminders | `/api/debt-reminders` | CRUD; `GET /upcoming`, `POST /{id}/snooze` |
+| Dashboard | `/api/dashboard` | `GET`, `GET /summary` |
+| Analytics | `/api/analytics`, `/api/financial-analysis` | spending, income by category, trends, reports |
+| Exports | `/api/export` | `POST /transactions`, `/budgets`, `/debts`, `/goals`, `/all`; job status and download under `/jobs/{jobId}` |
+| Chat | `/api/ai-chat` | `POST /chat`, `GET /status` |
+| Health | `/api/health` | public |
+
+### Errors
+
+| Status | When |
+|---|---|
+| 400 | Invalid input, or a business rule failed (e.g. insufficient funds) |
+| 401 | Missing, invalid or expired token |
+| 403 | The resource belongs to another user |
+| 404 | The resource or endpoint doesn't exist |
+| 405 | Wrong HTTP method for the endpoint |
+| 500 | Unexpected server error (details are logged, not returned) |
+
+## Project docs
+
+- [`docs/requirements.md`](docs/requirements.md): requirements
+- [`docs/epis/stories/features/`](docs/epis/stories/features): user stories
+- [`docs/features/`](docs/features): feature design notes (accounts, authentication, transactions)
+- [`docs/project-structure.md`](docs/project-structure.md): project layout
+
+## Roadmap
+
+- Connect the chat endpoint to an LLM
+- Bank-account linking (e.g. Plaid)
+- Pagination on list endpoints
+- Database migrations with Flyway

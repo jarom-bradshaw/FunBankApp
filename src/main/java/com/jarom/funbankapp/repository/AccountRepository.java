@@ -18,6 +18,19 @@ public interface AccountRepository {
     // Update operations
     void updateBalance(Long accountId, BigDecimal newBalance);
     void updateAccount(Account account);
+
+    /**
+     * Atomically adds {@code amount} to the balance.
+     * @return number of rows updated (0 if the account does not exist)
+     */
+    int addToBalance(Long accountId, BigDecimal amount);
+
+    /**
+     * Atomically subtracts {@code amount} only if the balance covers it, so two
+     * concurrent withdrawals cannot overdraw the account.
+     * @return number of rows updated (0 if the account does not exist or funds are insufficient)
+     */
+    int subtractFromBalanceIfSufficient(Long accountId, BigDecimal amount);
     
     // Delete operations
     void deleteAccount(Long accountId);

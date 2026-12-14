@@ -1,5 +1,7 @@
 package com.jarom.funbankapp.controller;
 
+import com.jarom.funbankapp.exception.ApiErrors;
+
 import com.jarom.funbankapp.dto.ApiResponse;
 import com.jarom.funbankapp.model.Account;
 import com.jarom.funbankapp.model.Transaction;
@@ -40,7 +42,7 @@ public class AnalyticsController {
             Map<String, BigDecimal> spendingByCategory = transactionRepository.getSpendingByCategory(user.getId(), 30);
             return ResponseEntity.ok(ApiResponse.success("Spending analytics retrieved successfully", spendingByCategory));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve spending analytics: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve spending analytics");
         }
     }
 
@@ -54,7 +56,7 @@ public class AnalyticsController {
             List<Transaction> transactions = transactionRepository.getRecentTransactions(user.getId(), 100);
             return ResponseEntity.ok(ApiResponse.success("Transaction analytics retrieved successfully", transactions));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve transaction analytics: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve transaction analytics");
         }
     }
 
@@ -68,7 +70,7 @@ public class AnalyticsController {
             List<Account> accounts = accountRepository.findByUserId(user.getId());
             return ResponseEntity.ok(ApiResponse.success("Account analytics retrieved successfully", accounts));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve account analytics: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve account analytics");
         }
     }
 
@@ -97,7 +99,7 @@ public class AnalyticsController {
 
             return ResponseEntity.ok(ApiResponse.success("Analytics summary retrieved successfully", summary));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve analytics summary: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve analytics summary");
         }
     }
 } 
