@@ -21,8 +21,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.jarom.funbankapp.dto.TransactionDTO;
 import com.jarom.funbankapp.dto.TransactionRequest;
+import com.jarom.funbankapp.exception.ForbiddenException;
 import com.jarom.funbankapp.model.Transaction;
 import com.jarom.funbankapp.model.User;
+import com.jarom.funbankapp.repository.AccountRepository;
 import com.jarom.funbankapp.repository.TransactionRepository;
 import com.jarom.funbankapp.repository.UserRepository;
 
@@ -34,6 +36,9 @@ class TransactionServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private AccountRepository accountRepository;
 
     @InjectMocks
     private TransactionServiceImpl transactionService;
@@ -104,6 +109,8 @@ class TransactionServiceTest {
     void testCreateTransaction_Success() {
         // Arrange
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+        when(transactionRepository.isAccountOwnedByUser(1L, 1L)).thenReturn(true);
+        when(accountRepository.addToBalance(1L, new BigDecimal("100.00"))).thenReturn(1);
         when(transactionRepository.logTransaction(
             eq(1L), eq("deposit"), eq(new BigDecimal("100.00")), 
             eq("Salary"), eq("Monthly salary"), any(Timestamp.class)
@@ -132,6 +139,8 @@ class TransactionServiceTest {
         // Arrange
         testRequest.setCategory(null);
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+        when(transactionRepository.isAccountOwnedByUser(1L, 1L)).thenReturn(true);
+        when(accountRepository.addToBalance(1L, new BigDecimal("100.00"))).thenReturn(1);
         when(transactionRepository.logTransaction(
             eq(1L), eq("deposit"), eq(new BigDecimal("100.00")), eq("Monthly salary")
         )).thenReturn(1);
@@ -169,6 +178,8 @@ class TransactionServiceTest {
     void testCreateTransaction_Failed() {
         // Arrange
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+        when(transactionRepository.isAccountOwnedByUser(1L, 1L)).thenReturn(true);
+        when(accountRepository.addToBalance(1L, new BigDecimal("100.00"))).thenReturn(1);
         when(transactionRepository.logTransaction(
             eq(1L), eq("deposit"), eq(new BigDecimal("100.00")), 
             eq("Salary"), eq("Monthly salary"), any(Timestamp.class)
@@ -238,6 +249,7 @@ class TransactionServiceTest {
     void testGetTransactionsByAccount_Success() {
         // Arrange
         when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+        when(transactionRepository.isAccountOwnedByUser(1L, 1L)).thenReturn(true);
         when(transactionRepository.findByAccountId(1L)).thenReturn(Arrays.asList(testTransaction));
 
         // Act
@@ -251,5 +263,63 @@ class TransactionServiceTest {
         
         verify(userRepository).findByUsername("testuser");
         verify(transactionRepository).findByAccountId(1L);
+    }
+
+    @Test
+    void testGetTransactionsByAccount_NotOwned_IsForbidden() {
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+        when(transactionRepository.isAccountOwnedByUser(2L, 1L)).thenReturn(false);
+
+        assertThrows(ForbiddenException.class, () ->
+            transactionService.getTransactionsByAccount("testuser", 2L));
+
+        verify(transactionRepository, never()).findByAccountId(any());
+    }
+
+    @Test
+    void testCreateTransaction_NotOwnedAccount_IsForbidden() {
+        testRequest.setAccountId(2L);
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+        when(transactionRepository.isAccountOwnedByUser(2L, 1L)).thenReturn(false);
+
+        assertThrows(ForbiddenException.class, () ->
+            transactionService.createTransaction("testuser", testRequest));
+
+        // Nothing written: no balance change, no history entry
+        verifyNoInteractions(accountRepository);
+        verify(transactionRepository, never()).logTransaction(any(), any(), any(), any(), any(), any());
+        verify(transactionRepository, never()).logTransaction(any(), any(), any(), any());
+    }
+
+    @Test
+    void testCreateWithdrawal_InsufficientFunds_IsRejected() {
+        testRequest.setType("withdraw");
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+        when(transactionRepository.isAccountOwnedByUser(1L, 1L)).thenReturn(true);
+        when(accountRepository.subtractFromBalanceIfSufficient(1L, new BigDecimal("100.00"))).thenReturn(0);
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
+            transactionService.createTransaction("testuser", testRequest));
+
+        assertEquals("Insufficient funds", ex.getMessage());
+        verify(transactionRepository, never()).logTransaction(any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void testCreateWithdrawal_UpdatesBalance() {
+        testRequest.setType("withdraw");
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(testUser));
+        when(transactionRepository.isAccountOwnedByUser(1L, 1L)).thenReturn(true);
+        when(accountRepository.subtractFromBalanceIfSufficient(1L, new BigDecimal("100.00"))).thenReturn(1);
+        when(transactionRepository.logTransaction(
+            eq(1L), eq("withdraw"), eq(new BigDecimal("100.00")),
+            eq("Salary"), eq("Monthly salary"), any(Timestamp.class)
+        )).thenReturn(1);
+
+        TransactionDTO result = transactionService.createTransaction("testuser", testRequest);
+
+        assertEquals("withdraw", result.getType());
+        verify(accountRepository).subtractFromBalanceIfSufficient(1L, new BigDecimal("100.00"));
+        verify(accountRepository, never()).addToBalance(any(), any());
     }
 } 

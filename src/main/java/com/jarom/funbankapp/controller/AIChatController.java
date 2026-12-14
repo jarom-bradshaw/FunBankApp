@@ -1,5 +1,7 @@
 package com.jarom.funbankapp.controller;
 
+import com.jarom.funbankapp.exception.ApiErrors;
+
 import com.jarom.funbankapp.dto.ApiResponse;
 import com.jarom.funbankapp.model.User;
 import com.jarom.funbankapp.repository.UserRepository;
@@ -42,7 +44,7 @@ public class AIChatController {
 
             return ResponseEntity.ok(ApiResponse.success("AI response generated successfully", response));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to process chat request: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to process chat request");
         }
     }
 
@@ -55,7 +57,7 @@ public class AIChatController {
 
             return ResponseEntity.ok(ApiResponse.success("AI chat is available", "AI chat service is running"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to get chat status: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to get chat status");
         }
     }
 } 

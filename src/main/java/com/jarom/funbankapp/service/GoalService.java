@@ -4,7 +4,7 @@ import com.jarom.funbankapp.model.Goal;
 import com.jarom.funbankapp.repository.GoalRepository;
 import com.jarom.funbankapp.repository.UserRepository;
 import com.jarom.funbankapp.model.User;
-import com.jarom.funbankapp.exception.UnauthorizedException;
+import com.jarom.funbankapp.exception.ForbiddenException;
 import com.jarom.funbankapp.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.security.core.Authentication;
@@ -74,7 +74,7 @@ public class GoalService {
                 .orElseThrow(() -> new ResourceNotFoundException("Goal", "id", goalId));
         
         if (!goal.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this goal");
+            throw new ForbiddenException("You don't own this goal");
         }
         
         return goal;
@@ -92,7 +92,7 @@ public class GoalService {
                 .orElseThrow(() -> new ResourceNotFoundException("Goal", "id", goalId));
         
         if (!existingGoal.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this goal");
+            throw new ForbiddenException("You don't own this goal");
         }
         
         // Update fields if provided
@@ -132,7 +132,7 @@ public class GoalService {
                 .orElseThrow(() -> new ResourceNotFoundException("Goal", "id", goalId));
         
         if (!goal.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this goal");
+            throw new ForbiddenException("You don't own this goal");
         }
         
         goalRepository.deleteGoal(goalId);
@@ -150,7 +150,7 @@ public class GoalService {
                 .orElseThrow(() -> new ResourceNotFoundException("Goal", "id", goalId));
         
         if (!goal.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this goal");
+            throw new ForbiddenException("You don't own this goal");
         }
         
         if (amount == null || amount.compareTo(BigDecimal.ZERO) < 0) {

@@ -17,8 +17,8 @@ import com.jarom.funbankapp.dto.AccountUpdateRequest;
 import com.jarom.funbankapp.dto.DepositRequest;
 import com.jarom.funbankapp.dto.TransferRequest;
 import com.jarom.funbankapp.dto.WithdrawRequest;
+import com.jarom.funbankapp.exception.ForbiddenException;
 import com.jarom.funbankapp.exception.ResourceNotFoundException;
-import com.jarom.funbankapp.exception.UnauthorizedException;
 import com.jarom.funbankapp.model.Account;
 import com.jarom.funbankapp.model.User;
 import com.jarom.funbankapp.repository.AccountRepository;
@@ -97,7 +97,7 @@ public class AccountService {
                 .orElseThrow(() -> new ResourceNotFoundException("Account", "id", accountId));
         
         if (!account.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this account");
+            throw new ForbiddenException("You don't own this account");
         }
         
         return convertToDTO(account);
@@ -115,7 +115,7 @@ public class AccountService {
                 .orElseThrow(() -> new ResourceNotFoundException("Account", "id", accountId));
         
         if (!account.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this account");
+            throw new ForbiddenException("You don't own this account");
         }
         
         // Validate account type
@@ -154,7 +154,7 @@ public class AccountService {
                 .orElseThrow(() -> new ResourceNotFoundException("Account", "id", accountId));
         
         if (!account.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this account");
+            throw new ForbiddenException("You don't own this account");
         }
         
         // Apply partial updates
@@ -187,7 +187,7 @@ public class AccountService {
                 .orElseThrow(() -> new ResourceNotFoundException("Account", "id", accountId));
         
         if (!account.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this account");
+            throw new ForbiddenException("You don't own this account");
         }
         
         // Check if account has balance
@@ -209,16 +209,13 @@ public class AccountService {
         
         // Verify account ownership
         if (!userOwnsAccount(user, request.getAccountId())) {
-            throw new UnauthorizedException("You don't own this account");
+            throw new ForbiddenException("You don't own this account");
         }
         
-        // Get current balance
-        BigDecimal currentBalance = accountRepository.getBalance(request.getAccountId());
-        BigDecimal newBalance = currentBalance.add(request.getAmount());
-        
-        // Update balance
-        accountRepository.updateBalance(request.getAccountId(), newBalance);
-        
+        // Atomic update: no read-modify-write race between concurrent requests
+        accountRepository.addToBalance(request.getAccountId(), request.getAmount());
+        BigDecimal newBalance = accountRepository.getBalance(request.getAccountId());
+
         // Log transaction
         transactionRepository.logTransaction(
                 request.getAccountId(),
@@ -241,22 +238,15 @@ public class AccountService {
         
         // Verify account ownership
         if (!userOwnsAccount(user, request.getAccountId())) {
-            throw new UnauthorizedException("You don't own this account");
+            throw new ForbiddenException("You don't own this account");
         }
         
-        // Get current balance
-        BigDecimal currentBalance = accountRepository.getBalance(request.getAccountId());
-        
-        // Check sufficient funds
-        if (request.getAmount().compareTo(currentBalance) > 0) {
-            throw new RuntimeException("Insufficient funds");
+        // Atomic check-and-subtract: two concurrent withdrawals cannot overdraw the account
+        if (accountRepository.subtractFromBalanceIfSufficient(request.getAccountId(), request.getAmount()) == 0) {
+            throw new IllegalArgumentException("Insufficient funds");
         }
-        
-        BigDecimal newBalance = currentBalance.subtract(request.getAmount());
-        
-        // Update balance
-        accountRepository.updateBalance(request.getAccountId(), newBalance);
-        
+        BigDecimal newBalance = accountRepository.getBalance(request.getAccountId());
+
         // Log transaction
         transactionRepository.logTransaction(
                 request.getAccountId(),
@@ -279,26 +269,24 @@ public class AccountService {
         
         // Verify source account ownership
         if (!userOwnsAccount(user, request.getFromAccountId())) {
-            throw new UnauthorizedException("You don't own the source account");
+            throw new ForbiddenException("You don't own the source account");
         }
         
-        // Get balances
-        BigDecimal fromBalance = accountRepository.getBalance(request.getFromAccountId());
-        BigDecimal toBalance = accountRepository.getBalance(request.getToAccountId());
-        
-        // Check sufficient funds
-        if (request.getAmount().compareTo(fromBalance) > 0) {
-            throw new RuntimeException("Insufficient funds");
+        // Transfers are between the user's own accounts
+        if (!userOwnsAccount(user, request.getToAccountId())) {
+            throw new ForbiddenException("You don't own the destination account");
         }
-        
-        // Calculate new balances
-        BigDecimal newFromBalance = fromBalance.subtract(request.getAmount());
-        BigDecimal newToBalance = toBalance.add(request.getAmount());
-        
-        // Update balances
-        accountRepository.updateBalance(request.getFromAccountId(), newFromBalance);
-        accountRepository.updateBalance(request.getToAccountId(), newToBalance);
-        
+        if (request.getFromAccountId().equals(request.getToAccountId())) {
+            throw new IllegalArgumentException("Source and destination accounts must be different");
+        }
+
+        // Atomic updates inside this @Transactional method: if the deposit fails,
+        // the withdrawal is rolled back too
+        if (accountRepository.subtractFromBalanceIfSufficient(request.getFromAccountId(), request.getAmount()) == 0) {
+            throw new IllegalArgumentException("Insufficient funds");
+        }
+        accountRepository.addToBalance(request.getToAccountId(), request.getAmount());
+
         // Log transactions
         transactionRepository.logTransaction(
                 request.getFromAccountId(),
@@ -332,7 +320,7 @@ public class AccountService {
      */
     public BigDecimal getAccountBalance(Long accountId) {
         if (!userOwnsAccount(accountId)) {
-            throw new UnauthorizedException("Account not found or access denied");
+            throw new ForbiddenException("Account not found or access denied");
         }
         
         return accountRepository.getBalance(accountId);
@@ -343,7 +331,7 @@ public class AccountService {
      */
     public void updateAccountBalance(Long accountId, BigDecimal newBalance) {
         if (!userOwnsAccount(accountId)) {
-            throw new UnauthorizedException("Account not found or access denied");
+            throw new ForbiddenException("Account not found or access denied");
         }
         
         accountRepository.updateBalance(accountId, newBalance);

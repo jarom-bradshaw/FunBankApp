@@ -130,7 +130,7 @@ public class GoalControllerTest {
         when(goalRepository.findById(999L)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/goals/999"))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value("ERROR"));
     }
 
@@ -182,7 +182,7 @@ public class GoalControllerTest {
         mockMvc.perform(put("/api/goals/999")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value("ERROR"));
     }
 
@@ -227,7 +227,7 @@ public class GoalControllerTest {
         when(goalRepository.findById(999L)).thenReturn(Optional.empty());
 
         mockMvc.perform(delete("/api/goals/999"))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value("ERROR"));
     }
 

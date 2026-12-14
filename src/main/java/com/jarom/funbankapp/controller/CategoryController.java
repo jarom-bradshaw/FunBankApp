@@ -1,5 +1,7 @@
 package com.jarom.funbankapp.controller;
 
+import com.jarom.funbankapp.exception.ApiErrors;
+
 import com.jarom.funbankapp.dto.ApiResponse;
 import com.jarom.funbankapp.dto.CategoryDTO;
 import com.jarom.funbankapp.dto.CategoryRequest;
@@ -49,7 +51,7 @@ public class CategoryController {
             List<CategoryDTO> categories = categoryService.getUserCategories(username);
             return ResponseEntity.ok(ApiResponse.success("Categories retrieved successfully", categories));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve categories: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve categories");
         }
     }
 
@@ -76,7 +78,7 @@ public class CategoryController {
             List<CategoryDTO> categories = categoryService.getUserCategoriesByType(username, type);
             return ResponseEntity.ok(ApiResponse.success("Categories retrieved successfully", categories));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve categories: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve categories");
         }
     }
 
@@ -102,7 +104,7 @@ public class CategoryController {
             CategoryDTO category = categoryService.createCategory(username, request);
             return ResponseEntity.ok(ApiResponse.success("Category created successfully", category));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to create category: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to create category");
         }
     }
 
@@ -132,7 +134,7 @@ public class CategoryController {
             CategoryDTO category = categoryService.updateCategory(username, categoryId, request);
             return ResponseEntity.ok(ApiResponse.success("Category updated successfully", category));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to update category: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to update category");
         }
     }
 
@@ -160,7 +162,7 @@ public class CategoryController {
             categoryService.deleteCategory(username, categoryId);
             return ResponseEntity.ok(ApiResponse.success("Category deleted successfully", null));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to delete category: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to delete category");
         }
     }
 
@@ -187,7 +189,7 @@ public class CategoryController {
             CategoryDTO category = categoryService.getCategoryById(username, categoryId);
             return ResponseEntity.ok(ApiResponse.success("Category retrieved successfully", category));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve category: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve category");
         }
     }
 
@@ -209,7 +211,7 @@ public class CategoryController {
             List<CategoryDTO> categories = categoryService.getSystemCategories();
             return ResponseEntity.ok(ApiResponse.success("System categories retrieved successfully", categories));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve system categories: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve system categories");
         }
     }
 } 

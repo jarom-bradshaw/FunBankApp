@@ -35,11 +35,10 @@ public class ErrorHandlingTest {
     }
 
     @Test
-    void testUnauthorizedEndpoint_ShouldReturn401() throws Exception {
-        // Test a non-existent endpoint to verify error handling
+    void testUnknownEndpoint_ShouldReturn404() throws Exception {
         mockMvc.perform(get("/api/nonexistent"))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.error").value("Internal server error"))
-                .andExpect(jsonPath("$.status").value(500));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Not found"))
+                .andExpect(jsonPath("$.status").value(404));
     }
 } 

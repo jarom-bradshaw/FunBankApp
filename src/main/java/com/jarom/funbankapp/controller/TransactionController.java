@@ -1,5 +1,7 @@
 package com.jarom.funbankapp.controller;
 
+import com.jarom.funbankapp.exception.ApiErrors;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +57,7 @@ public class TransactionController {
             List<TransactionDTO> transactions = transactionService.getRecentTransactions(username, limit);
             return ResponseEntity.ok(ApiResponse.success("Transactions retrieved successfully", transactions));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve transactions: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve transactions");
         }
     }
 
@@ -68,7 +70,7 @@ public class TransactionController {
             TransactionDTO transaction = transactionService.createTransaction(username, request);
             return ResponseEntity.ok(ApiResponse.success("Transaction created successfully", transaction));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to create transaction: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to create transaction");
         }
     }
 
@@ -82,7 +84,7 @@ public class TransactionController {
             TransactionDTO transaction = transactionService.createTransaction(username, request);
             return ResponseEntity.ok(ApiResponse.success("Deposit successful", transaction));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to process deposit: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to process deposit");
         }
     }
 
@@ -96,7 +98,7 @@ public class TransactionController {
             TransactionDTO transaction = transactionService.createTransaction(username, request);
             return ResponseEntity.ok(ApiResponse.success("Withdrawal successful", transaction));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to process withdrawal: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to process withdrawal");
         }
     }
 
@@ -109,7 +111,7 @@ public class TransactionController {
             Map<String, TransactionDTO> result = transactionService.transferBetweenAccounts(username, request);
             return ResponseEntity.ok(ApiResponse.success("Transfer completed successfully", result));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to process transfer: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to process transfer");
         }
     }
 
@@ -123,7 +125,7 @@ public class TransactionController {
             List<TransactionDTO> transactions = transactionService.getTransactionsByAccount(username, accountId);
             return ResponseEntity.ok(ApiResponse.success("Account transactions retrieved successfully", transactions));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve account transactions: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve account transactions");
         }
     }
 
@@ -137,7 +139,7 @@ public class TransactionController {
             Map<String, BigDecimal> categories = transactionService.getSpendingByCategory(username, days);
             return ResponseEntity.ok(ApiResponse.success("Spending by category retrieved successfully", categories));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve spending data: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve spending data");
         }
     }
 
@@ -151,7 +153,7 @@ public class TransactionController {
             Map<String, Object> summary = transactionService.getTransactionSummary(username, days);
             return ResponseEntity.ok(ApiResponse.success("Transaction summary retrieved successfully", summary));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve transaction summary: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve transaction summary");
         }
     }
 
@@ -165,7 +167,7 @@ public class TransactionController {
             Map<String, Object> trends = transactionService.getTransactionTrends(username, months);
             return ResponseEntity.ok(ApiResponse.success("Transaction trends retrieved successfully", trends));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve transaction trends: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve transaction trends");
         }
     }
 
@@ -179,7 +181,7 @@ public class TransactionController {
             Map<String, Object> monthly = transactionService.getMonthlyAnalysis(username, year);
             return ResponseEntity.ok(ApiResponse.success("Monthly analysis retrieved successfully", monthly));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve monthly analysis: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve monthly analysis");
         }
     }
 
@@ -202,7 +204,7 @@ public class TransactionController {
             TransactionDTO transaction = transactionService.getTransactionById(username, transactionId);
             return ResponseEntity.ok(ApiResponse.success("Transaction retrieved successfully", transaction));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve transaction: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve transaction");
         }
     }
 
@@ -227,7 +229,7 @@ public class TransactionController {
             TransactionDTO transaction = transactionService.updateTransaction(username, transactionId, request);
             return ResponseEntity.ok(ApiResponse.success("Transaction updated successfully", transaction));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to update transaction: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to update transaction");
         }
     }
 
@@ -252,7 +254,7 @@ public class TransactionController {
             TransactionDTO transaction = transactionService.patchTransaction(username, transactionId, request);
             return ResponseEntity.ok(ApiResponse.success("Transaction partially updated successfully", transaction));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to partially update transaction: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to partially update transaction");
         }
     }
 
@@ -275,7 +277,7 @@ public class TransactionController {
             transactionService.deleteTransaction(username, transactionId);
             return ResponseEntity.ok(ApiResponse.success("Transaction deleted successfully", "OK"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to delete transaction: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to delete transaction");
         }
     }
 
@@ -298,7 +300,7 @@ public class TransactionController {
             int deleted = transactionService.deleteTransactionsByAccount(username, accountId);
             return ResponseEntity.ok(ApiResponse.success("Account transactions deleted successfully", String.valueOf(deleted)));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to delete account transactions: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to delete account transactions");
         }
     }
 } 

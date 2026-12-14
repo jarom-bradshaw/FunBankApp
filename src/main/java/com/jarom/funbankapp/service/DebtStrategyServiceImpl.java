@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.jarom.funbankapp.dto.DebtStrategyDTO;
 import com.jarom.funbankapp.exception.ResourceNotFoundException;
-import com.jarom.funbankapp.exception.UnauthorizedException;
+import com.jarom.funbankapp.exception.ForbiddenException;
 import com.jarom.funbankapp.model.Debt;
 import com.jarom.funbankapp.model.DebtStrategy;
 import com.jarom.funbankapp.model.User;
@@ -86,7 +86,7 @@ public class DebtStrategyServiceImpl implements DebtStrategyService {
                 .orElseThrow(() -> new ResourceNotFoundException("DebtStrategy", "id", strategyId));
         
         if (!strategy.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this strategy");
+            throw new ForbiddenException("You don't own this strategy");
         }
         
         return convertToDTO(strategy);
@@ -103,7 +103,7 @@ public class DebtStrategyServiceImpl implements DebtStrategyService {
                 .orElseThrow(() -> new ResourceNotFoundException("DebtStrategy", "id", strategyId));
         
         if (!strategy.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this strategy");
+            throw new ForbiddenException("You don't own this strategy");
         }
         
         // Validate strategy data
@@ -142,7 +142,7 @@ public class DebtStrategyServiceImpl implements DebtStrategyService {
                 .orElseThrow(() -> new ResourceNotFoundException("DebtStrategy", "id", strategyId));
         
         if (!strategy.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this strategy");
+            throw new ForbiddenException("You don't own this strategy");
         }
         
         debtStrategyRepository.deleteById(strategyId);
@@ -159,7 +159,7 @@ public class DebtStrategyServiceImpl implements DebtStrategyService {
                 .orElseThrow(() -> new ResourceNotFoundException("DebtStrategy", "id", strategyId));
         
         if (!strategy.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this strategy");
+            throw new ForbiddenException("You don't own this strategy");
         }
         
         // Deactivate all other strategies for this user
@@ -266,7 +266,7 @@ public class DebtStrategyServiceImpl implements DebtStrategyService {
                 .orElseThrow(() -> new ResourceNotFoundException("DebtStrategy", "id", strategyId));
         
         if (!strategy.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this strategy");
+            throw new ForbiddenException("You don't own this strategy");
         }
         
         List<Debt> debts = debtRepository.findByUserId(user.getId());

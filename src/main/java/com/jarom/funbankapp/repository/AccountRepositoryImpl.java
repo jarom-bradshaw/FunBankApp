@@ -100,6 +100,18 @@ public class AccountRepositoryImpl implements AccountRepository {
     }
 
     @Override
+    public int addToBalance(Long accountId, BigDecimal amount) {
+        String sql = "UPDATE accounts SET balance = balance + ?, updated_at = NOW() WHERE id = ?";
+        return jdbcTemplate.update(sql, amount, accountId);
+    }
+
+    @Override
+    public int subtractFromBalanceIfSufficient(Long accountId, BigDecimal amount) {
+        String sql = "UPDATE accounts SET balance = balance - ?, updated_at = NOW() WHERE id = ? AND balance >= ?";
+        return jdbcTemplate.update(sql, amount, accountId, amount);
+    }
+
+    @Override
     public void updateAccount(Account account) {
         String sql = "UPDATE accounts SET name = ?, account_type = ?, color = ?, balance = ?, updated_at = NOW() WHERE id = ?";
         jdbcTemplate.update(sql, 

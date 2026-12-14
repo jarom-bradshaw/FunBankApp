@@ -1,5 +1,8 @@
 package com.jarom.funbankapp.controller;
 
+import com.jarom.funbankapp.exception.ApiErrors;
+import com.jarom.funbankapp.exception.ForbiddenException;
+
 import com.jarom.funbankapp.dto.ApiResponse;
 import com.jarom.funbankapp.dto.UserDTO;
 import com.jarom.funbankapp.dto.UserUpdateRequest;
@@ -67,7 +70,7 @@ public class UserController {
 
             return ResponseEntity.ok(ApiResponse.success("Profile retrieved successfully", userDTO));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve profile: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve profile");
         }
     }
 
@@ -111,7 +114,7 @@ public class UserController {
 
             return ResponseEntity.ok(ApiResponse.success("Profile updated successfully", userDTO));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to update profile: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to update profile");
         }
     }
 
@@ -162,13 +165,20 @@ public class UserController {
 
             return ResponseEntity.ok(ApiResponse.success("Profile partially updated successfully", userDTO));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to update profile: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to update profile");
         }
     }
 
     @GetMapping("/{username}")
+    @Operation(
+        summary = "Get user by username",
+        description = "Returns the user's own profile. Other users' profiles (including email addresses) are not visible."
+    )
     public ResponseEntity<ApiResponse<UserDTO>> getUserByUsername(@PathVariable String username) {
         try {
+            if (!username.equals(getCurrentUsername())) {
+                throw new ForbiddenException("You can only view your own profile");
+            }
             User user = userRepository.findByUsername(username)
                     .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -183,7 +193,7 @@ public class UserController {
 
             return ResponseEntity.ok(ApiResponse.success("User retrieved successfully", userDTO));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to retrieve user: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to retrieve user");
         }
     }
 
@@ -207,35 +217,12 @@ public class UserController {
             userService.deleteUserAccount(username);
             return ResponseEntity.ok(ApiResponse.success("User account deleted successfully", "Account deleted"));
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to delete user account: " + e.getMessage()));
+            return ApiErrors.from(e, "Failed to delete user account");
         }
     }
 
-    @DeleteMapping("/{username}")
-    @Operation(
-        summary = "Delete user by username (Admin only)", 
-        description = "Permanently deletes a user account and all associated data. This action is irreversible and should only be used by administrators."
-    )
-    @ApiResponses({
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(
-            responseCode = "200", 
-            description = "User deleted successfully",
-            content = @Content(schema = @Schema(implementation = ApiResponse.class))
-        ),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "User has accounts with balance"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Unauthorized: Admin access required"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "User not found")
-    })
-    public ResponseEntity<ApiResponse<String>> deleteUserByUsername(
-            @Parameter(description = "Username to delete", example = "john_doe")
-            @PathVariable String username) {
-        try {
-            userService.deleteUserAccount(username);
-            return ResponseEntity.ok(ApiResponse.success("User deleted successfully", "User deleted"));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error("Failed to delete user: " + e.getMessage()));
-        }
-    }
+    // There is no admin role in this app, so deleting other users by username is
+    // not exposed. Users delete their own account with DELETE /api/users/account.
 
     private String getCurrentUsername() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

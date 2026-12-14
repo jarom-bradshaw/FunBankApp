@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.jarom.funbankapp.dto.DebtDTO;
 import com.jarom.funbankapp.dto.DebtPaymentDTO;
 import com.jarom.funbankapp.exception.ResourceNotFoundException;
-import com.jarom.funbankapp.exception.UnauthorizedException;
+import com.jarom.funbankapp.exception.ForbiddenException;
 import com.jarom.funbankapp.model.Debt;
 import com.jarom.funbankapp.model.DebtPayment;
 import com.jarom.funbankapp.model.User;
@@ -95,7 +95,7 @@ public class DebtServiceImpl implements DebtService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", debtId));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this debt");
+            throw new ForbiddenException("You don't own this debt");
         }
         
         return convertToDTO(debt);
@@ -112,7 +112,7 @@ public class DebtServiceImpl implements DebtService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", debtId));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this debt");
+            throw new ForbiddenException("You don't own this debt");
         }
         
         // Validate debt data
@@ -166,7 +166,7 @@ public class DebtServiceImpl implements DebtService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", debtId));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this debt");
+            throw new ForbiddenException("You don't own this debt");
         }
         
         // Check if debt has remaining balance
@@ -188,7 +188,7 @@ public class DebtServiceImpl implements DebtService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", debtId));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this debt");
+            throw new ForbiddenException("You don't own this debt");
         }
         
         // Validate payment
@@ -240,7 +240,7 @@ public class DebtServiceImpl implements DebtService {
                 .orElseThrow(() -> new ResourceNotFoundException("Debt", "id", debtId));
         
         if (!debt.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this debt");
+            throw new ForbiddenException("You don't own this debt");
         }
         
         List<DebtPayment> payments = debtPaymentRepository.findByDebtId(debtId);

@@ -4,7 +4,7 @@ import com.jarom.funbankapp.model.Budget;
 import com.jarom.funbankapp.repository.BudgetRepository;
 import com.jarom.funbankapp.repository.UserRepository;
 import com.jarom.funbankapp.model.User;
-import com.jarom.funbankapp.exception.UnauthorizedException;
+import com.jarom.funbankapp.exception.ForbiddenException;
 import com.jarom.funbankapp.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.security.core.Authentication;
@@ -72,7 +72,7 @@ public class BudgetService {
                 .orElseThrow(() -> new ResourceNotFoundException("Budget", "id", budgetId));
         
         if (!budget.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this budget");
+            throw new ForbiddenException("You don't own this budget");
         }
         
         return budget;
@@ -90,7 +90,7 @@ public class BudgetService {
                 .orElseThrow(() -> new ResourceNotFoundException("Budget", "id", budgetId));
         
         if (!existingBudget.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this budget");
+            throw new ForbiddenException("You don't own this budget");
         }
         
         // Update fields if provided
@@ -123,7 +123,7 @@ public class BudgetService {
                 .orElseThrow(() -> new ResourceNotFoundException("Budget", "id", budgetId));
         
         if (!budget.getUserId().equals(user.getId())) {
-            throw new UnauthorizedException("You don't own this budget");
+            throw new ForbiddenException("You don't own this budget");
         }
         
         budgetRepository.deleteBudget(budgetId);
